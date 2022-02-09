@@ -25,6 +25,14 @@ NOTE: if using conda, install packages from conda instead. Some packages will no
 
 # Operation
 
+### Basic/Suggested usage:
+
+Complete one-time configuration _**(link needed)**_ to define an aliased or macro command such as `scrape`
+
+To run scraper, open a terminal (Mac/Linux) or command prompt (Windows) and simply enter `scrape` to begin.
+
+### Advanced/Configurations:
+
 Scraping of the Google Scholar profiles is handled by these scripts:
 
 * **`scrape_control.R`** : The higher-level control script which would be activated by the user. Defines MongoDB connectivity and manages the scrape job
@@ -33,7 +41,6 @@ Scraping of the Google Scholar profiles is handled by these scripts:
 
 The scraper first collects the google scholar profile information which includes basic information such as name, affiliation, citations, and fields of study. This is inserted to the `google_profiles` collection. This webpage also exposes a list of publications. This list seeds the `get_publication_details()` function, which collects publication-level information from individual publication pages that is not exposed on the scholar profile page. This information is inserted to the `publications` collection. The process then repeats for the next scholar.
 
-# Operation
 Use `scrape_control.R` to define the parameters of the job:
 * (optional) Specify custom collection suffix to scrape into
   * Default: no suffix
@@ -42,16 +49,16 @@ Use `scrape_control.R` to define the parameters of the job:
 * (optional) Specify log / temp file directory as argument to `scrape_looper(X, log_tmp_dir = [path])`
   * Default: `[project]/mongo_and_scrape/log`
 
-### Start script
+### Running Scraper on Linux Server
 
 This command starts scraping and ensures the process will not terminate with your session.
 
 ```
-nohup Rscript mongo_and_scrape/scrape_control.R \
+nohup Rscript Scholarly/scrape_control.R \
 
-</dev/null>mongo_and_scrape/log/`date '+%m-%d-%y'`_consoleScrape.out \
+</dev/null>Scholarly/log/`date '+%m-%d-%y'`_consoleScrape.out \
 
- 2>mongo_and_scrape/log/`date '+%m-%d-%y'`_ScrapeErrorMessages.err & disown
+ 2>Scholarly/log/`date '+%m-%d-%y'`_ScrapeErrorMessages.err & disown
 ```
 
 ### Status of script, or termination
@@ -71,17 +78,13 @@ To peek into the tail of the message log and error logs respectively, use the fo
 
 ## Logging
 Check the current progress of an ongoing or completed scrape by referring to the log file.
-* `mongo_and_scrape/log/scraper_log_[date].log` is the main log of the file which records the timestamped status updates of the script, it can be opened mid-scrape to check status
+* `Scholarly/log/scraper_log_[date].log` is the main log of the file which records the timestamped status updates of the script, it can be opened mid-scrape to check status
 * nohup logs are a dump of the console and error/warning respectively, and are recommended for debugging as necessary. 
 
 ## Interrupts and Recovery
 An error, loss of power, kicked out by Google, etc, may cause a scrape job to not finish completely—for example, only 50 of a scholar's 85 publications are scraped.
 
-The next time the script runs it will resume scraping publications where it left off, which is stored in temp file: `[project]/mongo_and_scrape/log/tmp_scholar_scrape.RDS`
-
-It should not require any intervention.
-
-If it gets stuck (for example there's some unforeseen error with a google profile), rename or move the temporary file and investigate that scholar manually; clearing the temporary file will allow the script to proceed with new job.
+On starting the script again, the script will continue where it was interrupted. It should not require any intervention.
 
 # Adding more scholars to the main collection
 If more scholars are added, or scholar documents that lacked GSID are updated with a GSID, just run the script to scrape them. By default, scholars who have been previously scraped in the given year collection will not be re-scraped.
